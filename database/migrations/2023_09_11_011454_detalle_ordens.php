@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('IdPlato');
             $table->foreign('IdPlato')->references('IdPlato')->on('platos');
             $table->unsignedBigInteger('IdMesa');
-            $table->foreign('IdMesa')->references('IdMesa')->on('ordens');
+            $table->foreign('IdMesa')->references('IdMesa')->on('mesas');
             $table->decimal('CostoTotal',10, 5);
             $table->timestamps();
         });

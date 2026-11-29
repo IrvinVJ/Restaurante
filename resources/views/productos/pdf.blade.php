@@ -1,118 +1,296 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <script src="^6^"></script>
-
-    <script type="text/javascript">
-        function imprimir() {
-            //window.open()
-            window.print();
-            //window.close();
-
-            //window.location.href = "{{ url('ventas/venta/create1') }}";
+    <title>Reporte de Inventario - VENJAV TECH</title>
+    <style>
+        /* Estilos base optimizados para DomPDF / PDF Rendering */
+        @page {
+            margin: 25px 30px;
         }
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Reporte de Inventario</title>
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #1E293B;
+            font-size: 12px;
+            line-height: 1.4;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Encabezado y Marca */
+        .header-container {
+            width: 100%;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #EA580C;
+            padding-bottom: 15px;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .logo-cell {
+            width: 50%;
+            vertical-align: middle;
+        }
+
+        .info-cell {
+            width: 50%;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .logo-img {
+            max-width: 210px;
+            height: auto;
+        }
+
+        .report-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #EA580C;
+            text-transform: uppercase;
+            margin: 0 0 5px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-date {
+            font-size: 10px;
+            color: #64748B;
+            margin: 0;
+        }
+
+        /* Resumen Informativo / Tarjetas de Métricas */
+        .summary-container {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .summary-card {
+            background-color: #FFF7ED;
+            border: 1px solid #FFEDD5;
+            border-radius: 6px;
+            padding: 10px 15px;
+            text-align: center;
+        }
+
+        .summary-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #C2410C;
+        }
+
+        .summary-label {
+            font-size: 9px;
+            color: #9A3412;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* Estilos de la Tabla Principal */
+        .table-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #0F172A;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .pdf-table th {
+            background-color: #EA580C;
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 8px 10px;
+            text-align: left;
+            border: 1px solid #EA580C;
+        }
+
+        .pdf-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+
+        .pdf-table tbody tr:nth-child(even) {
+            background-color: #F8FAFC;
+        }
+
+        .badge-stock {
+            display: inline-block;
+            background-color: #FEF3C7;
+            color: #92400E;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        .price-text {
+            font-weight: bold;
+            color: #166534;
+        }
+
+        /* Visualización de Nivel de Stock (Alternativa CSS a la Gráfica JS) */
+        .stock-bar-container {
+            width: 100%;
+            background-color: #E2E8F0;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+
+        .stock-bar-fill {
+            height: 100%;
+            background-color: #EA580C;
+            border-radius: 3px;
+        }
+
+        /* Pie de Página */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            text-align: center;
+            border-top: 1px solid #E2E8F0;
+            padding-top: 5px;
+            font-size: 9px;
+            color: #94A3B8;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+    </style>
 </head>
-<body onload="imprimir();">
 
-    <h1 align="center">REPORTE DE INVENTARIO</h1>
-    <table class="table table-striped mt-2" id="tblProductos" align="center">
-        <thead style="background-color:#6777ef">
-            <th style="display: none;">ID</th>
-            <th style="color:#fff;">Producto</th>
-            <th style="color:#fff;">Stock</th>
-            <th style="color:#fff;">Unidad de Medida</th>
-           <!-- <th style="color:#fff;">Precio (S/.)</th>
-            <th style="color:#fff;">SUB TOTALES</th>-->
+<body>
+
+    <!-- Header con Logo de la Empresa y Fecha -->
+    <div class="header-container">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">
+                    <img src="{{ public_path('vendor/adminlte/dist/img/restaurant-venjav-logo.png') }}" class="logo-img"
+                        alt="VENJAV TECH">
+                </td>
+                <td class="info-cell">
+                    <h1 class="report-title">Reporte de Inventario</h1>
+                    <p class="meta-date"><strong>Fecha de emisión:</strong> {{ date('d/m/Y h:i A') }}</p>
+                    <p class="meta-date"><strong>Sistema:</strong> Restaurant Management System</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Métricas de Resumen -->
+    <table class="summary-container">
+        <tr>
+            <td style="width: 48%;">
+                <div class="summary-card">
+                    <div class="summary-number">{{ count($productos) }}</div>
+                    <div class="summary-label">Total de Productos Registrados</div>
+                </div>
+            </td>
+            <td style="width: 4%;"></td>
+            <td style="width: 48%;">
+                <div class="summary-card">
+                    <div class="summary-number">
+                        S/.
+                        {{ number_format($productos->sum(function ($item) {return $item->Stock * $item->PrecioProducto;}),2) }}
+                    </div>
+                    <div class="summary-label">Valor Total del Inventario</div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Tabla Detallada de Inventario -->
+    <div class="table-title">Detalle de Inventario y Existencias</div>
+    <table class="pdf-table">
+        <thead>
+            <tr>
+                <th style="width: 40%;">Producto</th>
+                <th style="width: 25%;">Unidad de Medida</th>
+                <th style="width: 15%;" class="text-center">Stock Actual</th>
+                <th style="width: 20%;" class="text-right">Precio Unitario</th>
+            </tr>
         </thead>
-
-        <tbody style="background-color:#e9ecf0">
+        <tbody>
             @foreach ($productos as $item)
                 <tr>
-                    <td style="display: none;">{{ $item->IdProducto }}</td>
-                    <td>{{ $item->NombreProducto }}</td>
-                    <td>{{ $item->Stock }}</td>
-                    <td>{{ $item->DescripcionUM }}</td>
-                   <!-- <td>{{ $item->PrecioProducto }}</td>
-                    <td align="right">{{ $item->Stock * $item->PrecioProducto}}</td> -->
+                    <td>
+                        <strong>{{ $item->NombreProducto }}</strong>
+                    </td>
+                    <td>{{ $item->unidadMedida->DescripcionUM }}</td>
+                    <td class="text-center">
+                        <span class="badge-stock">{{ $item->Stock }} u.</span>
+                    </td>
+                    <td class="text-right price-text">
+                        S/. {{ number_format($item->PrecioProducto, 2) }}
+                    </td>
                 </tr>
-
-
-
             @endforeach
         </tbody>
-        <!--<tfoot >
-
-            <tr>
-                <th colspan="3"><p align="right">TOTAL:</p></th>
-
-                <th colspan="3"><p align="right"><span align="right" id="total_pagar_html">S/. {{round($total,2)}}</span> </p></th>
-            </tr>
-
-        </tfoot>-->
     </table>
-    <br><br>
-    <h1 align="center"><b>GRÁFICO PRODUCTO vs STOCK</b></h1>
 
-    <canvas id="myChart" width="600" height="200"></canvas>
-    <script src="./impresora.js"></script>
+    <!-- Representación Visual de Stock por Producto (Sustituto compatible de Chart.js para PDF) -->
+    <div class="table-title" style="margin-top: 20px;">Nivel Proporcional de Stock por Producto</div>
+    <table class="pdf-table">
+        <thead>
+            <tr>
+                <th style="width: 35%;">Producto</th>
+                <th style="width: 50%;">Nivel Relativo</th>
+                <th style="width: 15%;" class="text-right">Cant.</th>
+            </tr>
+        </thead>
+        <tbody>
+            @php
+                $maxStock = $productos->max('Stock') > 0 ? $productos->max('Stock') : 1;
+            @endphp
+            @foreach ($productos as $item)
+                @php
+                    $percentage = min(100, max(5, ($item->Stock / $maxStock) * 100));
+                @endphp
+                <tr>
+                    <td style="font-size: 10px;">{{ $item->NombreProducto }}</td>
+                    <td>
+                        <div class="stock-bar-container">
+                            <div class="stock-bar-fill" style="width: {{ $percentage }}%;"></div>
+                        </div>
+                    </td>
+                    <td class="text-right" style="font-size: 10px; font-weight: bold;">
+                        {{ $item->Stock }}
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <!-- Pie de Página -->
+    <div class="footer">
+        Generado automáticamente por Restaurant Management System | Powered by VENJAV TECH
+    </div>
+
 </body>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        var ctx = document.getElementById('myChart').getContext('2d');
-        var myChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: [
-                    @foreach ($productos as $item)
-                        ['{{ $item->NombreProducto }}'],
-                    @endforeach
-                ],
-                datasets: [{
-                    label: '# of Votes',
-                    data: [
-                        @foreach ($productos as $item)
-                            ['{{ $item->Stock }}'],
-                        @endforeach
-                    ],
-                    backgroundColor: [
-                        'rgba(255, 99, 132, 0.2)',
-                        'rgba(54, 162, 235, 0.2)',
-                        'rgba(255, 206, 86, 0.2)',
-                        'rgba(75, 192, 192, 0.2)',
-                        'rgba(153, 102, 255, 0.2)',
-                        'rgba(255, 159, 64, 0.2)'
-                    ],
-                    borderColor: [
-                        'rgba(255, 99, 132, 1)',
-                        'rgba(54, 162, 235, 1)',
-                        'rgba(255, 206, 86, 1)',
-                        'rgba(75, 192, 192, 1)',
-                        'rgba(153, 102, 255, 1)',
-                        'rgba(255, 159, 64, 1)'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    </script>
+
 </html>
-
-@section('css')
-
-@stop
-@section('js')
-
-
-@stop

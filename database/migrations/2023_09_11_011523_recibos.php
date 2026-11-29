@@ -25,11 +25,13 @@ return new class extends Migration
             $table->string('DescripcionTipoDocumento');
             $table->timestamps();
         });
-        DB::table('tipo_documentos')->insert(['DescripcionTipoDocumento'=>'Boleta']);
-        DB::table('tipo_documentos')->insert(['DescripcionTipoDocumento'=>'Factura']);
         DB::table('tipo_documentos')->insert(['DescripcionTipoDocumento'=>'Recibo']);
+        DB::table('tipo_documentos')->insert(['DescripcionTipoDocumento'=>'Nota de Venta']);
+        //DB::table('tipo_documentos')->insert(['DescripcionTipoDocumento'=>'Boleta']);
+        //DB::table('tipo_documentos')->insert(['DescripcionTipoDocumento'=>'Factura']);
+        //DB::table('tipo_documentos')->insert(['DescripcionTipoDocumento'=>'Recibo']);
 
-        Schema::create('Ventas', function (Blueprint $table) {
+        Schema::create('ventas', function (Blueprint $table) {
             $table->id('IdVenta');
             $table->string('Serie');
             $table->string('Correlativo');
@@ -45,7 +47,7 @@ return new class extends Migration
         /*Schema::create('recibos', function (Blueprint $table) {
             $table->id('IdRecibo');
             $table->unsignedBigInteger('IdVenta');
-            $table->foreign('IdVenta')->references('IdVenta')->on('Ventas');
+            $table->foreign('IdVenta')->references('IdVenta')->on('ventas');
             $table->float('MontoTotal');
             $table->timestamps();
         });*/
@@ -58,6 +60,6 @@ return new class extends Migration
     {
         Schema::drop('estado_ventas');
         Schema::drop('tipo_documentos');
-        Schema::drop('Ventas');
+        Schema::drop('ventas');
     }
 };

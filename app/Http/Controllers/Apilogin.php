@@ -4,36 +4,54 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class Apilogin extends Controller
 {
+    /**
+     * Login para la API: devuelve un token Sanctum.
+     * Solo pueden entrar usuarios con permiso "ver-reporte".
+     */
     public function apilogin(Request $request)
     {
-        try {
-            $email = $request->email;
-            //return $email;
-            $pass = $request->password;
-            $user = DB::table('users')->
-            select('*')->where('email', $email)->first();
-            if ($user != null && password_verify($pass, $user->password)){
-                return response()->json([
-                    'status' => 200,
-                    'message'=> "Login Success"
-                ]);
-            }
-            else{
-                return response()->json([
-                    'status' => 401,
-                    'message'=> "Email or Password is incorrect!"
-                    ]);
-            }
+        $datos = $request->validate([
+            'email' => 'required|email|max:255',
+            'password' => 'required|string|max:255',
+        ]);
 
-        } catch (\Exception $e) {
+        $user = User::where('email', $datos['email'])->first();
+
+        if (!$user || !Hash::check($datos['password'], $user->password)) {
             return response()->json([
-                'res' => false,
-                'error' => $e->getMessage()
-            ], 500);
+                'status' => 401,
+                'message' => 'Email or Password is incorrect!',
+            ], 401);
         }
+
+        if (!$user->can('ver-reporte')) {
+            return response()->json([
+                'status' => 403,
+                'message' => 'Access denied! Your user is not authorized.',
+            ], 403);
+        }
+
+        $token = $user->createToken('api-reportes')->plainTextToken;
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'Login Success',
+            'token' => $token,
+            'user' => $user->only(['id', 'name', 'email']),
+        ]);
+    }
+
+    /**
+     * Revoca el token actual.
+     */
+    public function apilogout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['status' => 200, 'message' => 'Logout Success']);
     }
 }

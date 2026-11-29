@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Plan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Spatie\Permission\Models\Role;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
@@ -19,7 +18,7 @@ class UsuarioController extends Controller
         $this->middleware('auth');
 
         $this->middleware('permission:ver-usuario|crear-usuario|editar-usuario|borrar-usuario', ['only' => ['index']]);
-        $this->middleware('permission:crear-usuario', ['only' =>  'create', 'store']);
+        $this->middleware('permission:crear-usuario', ['only' => ['create', 'store']]);
         $this->middleware('permission:editar-usuario', ['only' => ['edit', 'update']]);
         $this->middleware('permission:borrar-usuario', ['only' => ['destroy']]);
     }
@@ -35,6 +34,9 @@ class UsuarioController extends Controller
      */
     public function create()
     {
+        if ($this->limiteUsuariosAlcanzado()) {
+            return $this->respuestaLimiteUsuarios();
+        }
 
             $usuarios = User::all();
             $roles = Role::pluck('name', 'name')->all();
@@ -47,22 +49,33 @@ class UsuarioController extends Controller
      */
     public function store(Request $request)
     {
+        if ($this->limiteUsuariosAlcanzado()) {
+            return $this->respuestaLimiteUsuarios();
+        }
 
-            $this->validate($request, [
-                'name' => 'required',
-                'email' => 'required|email|unique:users,email',
+        $datos = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|max:255',
+            'roles' => 'nullable|array',
+            'roles.*' => 'string|exists:roles,name',
+        ]);
 
+        try {
+            $user = User::create([
+                'name' => $datos['name'],
+                'email' => $datos['email'],
+                'password' => Hash::make($datos['password']),
             ]);
+            $user->syncRoles($datos['roles'] ?? []);
 
-            $input = $request->all();
-            $input['password'] = Hash::make($input['password']);
-
-            $user = User::create($input);
-            $user->assignRole($request->input('roles'));
-
-
-            return redirect('usuarios');
-
+            return redirect('usuarios')
+                ->with('success', 'El usuario ' . $user->name . ' se creó correctamente.');
+        } catch (\Throwable $e) {
+            report($e);
+            return redirect()->route('usuarios.index')
+                ->with('error', 'Ocurrió un error al registrar el usuario. Inténtalo nuevamente.');
+        }
     }
 
     /**
@@ -78,20 +91,11 @@ class UsuarioController extends Controller
      */
     public function edit($id)
     {
-        try{
-            DB::beginTransaction();
-            $user = User::find($id);
-            $roles = Role::pluck('name', 'name')->all();
-            $userRole = $user->roles->pluck('name', 'name')->all();
+        $user = User::findOrFail($id);
+        $roles = Role::pluck('name', 'name')->all();
+        $userRole = $user->roles->pluck('name', 'name')->all();
 
-            return view('usuarios.editar', compact('user', 'roles', 'userRole'));
-            DB::commit();
-        }
-        catch(\Exception $e){
-            DB::rollBack();
-            return redirect()->route('usuarios.index')->with('error', $e->getMessage());
-        }
-
+        return view('usuarios.editar', compact('user', 'roles', 'userRole'));
     }
 
     /**
@@ -99,29 +103,38 @@ class UsuarioController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $user = User::findOrFail($id);
 
-            $this->validate($request, [
-                'name' => 'required',
-                //'email' => 'required|email|unique:users,email'.$id,
-                //'password' => 'same:confimr-password',
-                //'roles' => 'required'
-            ]);
+        $datos = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'sometimes|required|email|max:255|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:8|max:255|same:confirm-password',
+            'roles' => 'nullable|array',
+            'roles.*' => 'string|exists:roles,name',
+        ]);
 
-            $input = $request->all();
+        try {
+            $input = ['name' => $datos['name']];
+            if (isset($datos['email'])) {
+                $input['email'] = $datos['email'];
+            }
+            if (!empty($datos['password'])) {
+                $input['password'] = Hash::make($datos['password']);
+            }
+            $user->update($input);
 
-            if (!empty($input['password'])) {
-                $input['password'] = Hash::make($input['password']);
-            } else {
-                $input = Arr::except($input, array('password'));
+            // Un usuario no puede cambiar sus propios roles (evita escalar privilegios)
+            if ($user->id !== auth()->id()) {
+                $user->syncRoles($datos['roles'] ?? []);
             }
 
-            $user = User::find($id);
-            $user->update($input);
-            DB::table('model_has_roles')->where('model_id', $id)->delete();
-
-            $user->assignRole($request->input('roles'));
-            return redirect('usuarios');
-           
+            return redirect('usuarios')
+                ->with('success', 'El usuario ' . $user->name . ' se actualizó correctamente.');
+        } catch (\Throwable $e) {
+            report($e);
+            return redirect()->route('usuarios.index')
+                ->with('error', 'Ocurrió un error al actualizar el usuario. Inténtalo nuevamente.');
+        }
     }
 
     /**
@@ -129,8 +142,27 @@ class UsuarioController extends Controller
      */
     public function destroy($id)
     {
-            User::find($id)->delete();
-            return redirect('usuarios');
+        if ((int) $id === auth()->id()) {
+            return redirect('usuarios')->with('error', 'No puedes eliminar tu propio usuario.');
+        }
+        User::findOrFail($id)->delete();
+        return redirect('usuarios')->with('success', 'Usuario eliminado.');
+    }
+
+    /** El plan contratado limita la cantidad de usuarios. */
+    private function limiteUsuariosAlcanzado(): bool
+    {
+        $max = Plan::maxUsuarios();
+
+        return $max !== null && User::count() >= $max;
+    }
+
+    private function respuestaLimiteUsuarios()
+    {
+        return redirect()->route('usuarios.index')->with(
+            'error',
+            'Tu plan ' . Plan::nombre() . ' permite hasta ' . Plan::maxUsuarios() . ' usuarios. Mejora tu plan para agregar más.'
+        );
     }
 
 }

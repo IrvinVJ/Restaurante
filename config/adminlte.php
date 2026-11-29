@@ -15,7 +15,7 @@ return [
     */
 
     'title' => '',
-    'title_prefix' => 'La Ramada | ',
+    'title_prefix' => 'Restaurant | ',
     'title_postfix' => '',
 
     /*
@@ -62,13 +62,22 @@ return [
     | https://github.com/jeroennoten/Laravel-AdminLTE/wiki/Basic-Configuration
     |
     */
-
-    'logo' => '<b>La Ramada</b>',
-    'logo_img' => 'vendor/adminlte/dist/img/logoRamada.png',
-    'logo_img_class' => 'brand-image img-circle elevation-3',
+    /* ESTO VA EN LA LÍNEA 75, dentro del div de logo
+                <img src="vendor/adminlte/dist/img/tenedor-cuchillo.svg"
+                     alt="Restaurant System"
+                     style="width: 38px; height: 38px; object-fit: contain; margin-right: 8px;">
+                <div class="lh-sm">
+                    <b class="d-block">Restaurant System</b>
+                    <small class="d-block text-white">by VENJAV TECH</small>
+                </div>
+    */
+    'logo' => '<b>VENJAV</b>Tech',
+    'logo_img' => 'vendor/adminlte/dist/img/tenedor-cuchillo.svg',
+    //'logo_img' => 'vendor/adminlte/dist/img/logo-venjavtech.svg',
+    'logo_img_class' => 'img-fluid',
     'logo_img_xl' => null,
-    'logo_img_xl_class' => 'brand-image-xs',
-    'logo_img_alt' => 'Admin Logo',
+    'logo_img_xl_class' => 'img-fluid',
+    'logo_img_alt' => 'VENJAV-Tech',
 
     /*
     |--------------------------------------------------------------------------
@@ -86,7 +95,7 @@ return [
     'auth_logo' => [
         'enabled' => false,
         'img' => [
-            'path' => 'vendor/adminlte/dist/img/logoRamada.png',
+            'path' => 'vendor/adminlte/dist/img/restaurant-venjav-logo.svg',
             'alt' => 'Auth Logo',
             'class' => '',
             'width' => 50,
@@ -109,7 +118,7 @@ return [
     'preloader' => [
         'enabled' => true,
         'img' => [
-            'path' => 'vendor/adminlte/dist/img/logoRamada.png',
+            'path' => 'vendor/adminlte/dist/img/restaurant-venjav-logo.svg',
             'alt' => 'AdminLTE Preloader Image',
             'effect' => 'animation__shake',
             'width' => 360,
@@ -256,7 +265,7 @@ return [
     'dashboard_url' => '/',
     'logout_url' => 'logout',
     'login_url' => 'login',
-    'register_url' => 'register',
+    'register_url' => false, // Registro público desactivado
     'password_reset_url' => 'password/reset',
     'password_email_url' => 'password/email',
     'profile_url' => false, //para activar la opcion de modificar perfil
@@ -307,37 +316,7 @@ return [
             'text' => 'search',
         ],*/
 
-
-        [
-            'can' => 'ver-rol',
-            'text' => 'Roles',
-            'icon' => 'fa fa-fw fa-address-book',
-            //'icon_color' => 'cyan',
-            'submenu' => [
-                [
-                    'text' => 'Mantenedor Roles',
-                    'url'  => '/roles',
-                    'icon'        => 'fa fa-fw fa-check',
-                    'icon_color' => 'primary',
-                ],
-
-            ],
-        ],
-        [
-            'can' => 'ver-usuario',
-            'text' => 'Usuarios',
-            'icon' => 'fa fa-user',
-            //'icon_color' => 'cyan',
-            'submenu' => [
-                [
-                    'text' => 'Mantenedor Usuarios',
-                    'url'  => '/usuarios',
-                    'icon'        => 'fa fa-user',
-                    'icon_color' => 'primary',
-                ],
-
-            ],
-        ],
+        /*
         [
             'can' => 'ver-presupuesto',
             'text' => 'Presupuesto',
@@ -352,8 +331,10 @@ return [
                 ],
             ],
         ],
+    */
         [
             'can' => 'ver-producto',
+            'plan' => 'compras',
             'text' => 'Compras',
             'icon' => 'fa fa-th',
             //'icon_color' => 'cyan',
@@ -404,7 +385,13 @@ return [
                     'icon' => 'fa fa-table',
                     'icon_color' => 'orange',
                 ],
-
+                [
+                    'plan' => 'pedidos_qr',
+                    'text' => 'Códigos QR',
+                    'url'  => '/mesas-qr',
+                    'icon' => 'fas fa-qrcode',
+                    'icon_color' => 'orange',
+                ],
             ],
         ],
         [
@@ -419,6 +406,14 @@ return [
                     'icon'        => 'fa fa-pen',
                     'icon_color' => 'cyan',
                 ],
+                [
+                    'can' => 'ver-cocina',
+                    'plan' => 'pedidos_qr',
+                    'text' => 'Pantalla de cocina',
+                    'url'  => '/cocina',
+                    'icon'        => 'fas fa-fire',
+                    'icon_color' => 'orange',
+                ],
                 /*[
                     'text' => 'Listar pedidos',
                     'url'  => '/listar-pedidos',
@@ -427,6 +422,7 @@ return [
                 ],*/
             ],
         ],
+        /*
         [
             'can' => 'ver-cliente',
             'text' => 'Clientes',
@@ -441,6 +437,8 @@ return [
                 ],
             ],
         ],
+    */
+        /*
         [
             'can' => 'ver-reservacion',
             'text' => 'Reservaciones',
@@ -455,6 +453,7 @@ return [
                 ],
             ],
         ],
+    */
         [
             'can' => 'ver-venta',
             'text' => 'Ventas',
@@ -471,6 +470,7 @@ return [
         ],
         [
             'can' => 'ver-reporte',
+            'plan' => 'reportes',
             'text' => 'Gráficos',
             'icon' => 'fa fa-chart-bar',
             //'icon_color' => 'cyan',
@@ -480,6 +480,34 @@ return [
                     'url'  => '/graficos',
                     'icon'        => 'fa fa-chart-bar',
                     'icon_color' => 'green',
+                ],
+            ],
+        ],
+        [
+            'can' => 'ver-usuario',
+            'text' => 'Configuración',
+            'icon' => 'fa fa-fw fa-cog',
+            'submenu' => [
+                [
+                    'can' => 'ver-empresa',
+                    'text' => 'Empresa',
+                    'url'  => '/empresas',
+                    'icon' => 'fa fa-fw fa-building',
+                    'icon_color' => 'primary',
+                ],
+                [
+                    'can' => 'ver-rol',
+                    'text' => 'Roles',
+                    'url'  => '/roles',
+                    'icon' => 'fa fa-fw fa-address-book',
+                    'icon_color' => 'primary',
+                ],
+                [
+                    'can' => 'ver-usuario',
+                    'text' => 'Usuarios',
+                    'url'  => '/usuarios',
+                    'icon' => 'fa fa-user',
+                    'icon_color' => 'primary',
                 ],
             ],
         ],
@@ -572,6 +600,7 @@ return [
 
     'filters' => [
         JeroenNoten\LaravelAdminLte\Menu\Filters\GateFilter::class,
+        App\Menu\PlanFilter::class, // oculta módulos no incluidos en el plan
         JeroenNoten\LaravelAdminLte\Menu\Filters\HrefFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\SearchFilter::class,
         JeroenNoten\LaravelAdminLte\Menu\Filters\ActiveFilter::class,

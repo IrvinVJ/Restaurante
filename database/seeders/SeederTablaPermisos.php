@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 //Spatie
 use Spatie\Permission\Models\Permission;
@@ -12,9 +11,7 @@ class SeederTablaPermisos extends Seeder
     /**
      * Run the database seeds.
      */
-    public function run(): void
-    {
-        $permisos = [
+    public const PERMISOS = [
             //Operaciones sobre tabla roles
             'ver-rol',
             'crear-rol',
@@ -62,6 +59,9 @@ class SeederTablaPermisos extends Seeder
             'crear-pedido',
             'editar-pedido',
             'borrar-pedido',
+            'ver-historial-pedidos',
+            'ver-cocina', // pantalla de cocina (Chef / Asistente de Cocina)
+            'editar-detalle-pedido', // agregar/quitar/cambiar platos de una orden (Mesero)
 
             //Operaciones sobre tabla clientes
             'ver-cliente',
@@ -86,9 +86,19 @@ class SeederTablaPermisos extends Seeder
             'crear-reporte',
             'editar-reporte',
             'borrar-reporte',
+
+            //Operaciones sobre tabla empresas
+            'ver-empresa',
+            'crear-empresa',
+            'editar-empresa',
+            'borrar-empresa',
         ];
-        foreach($permisos as $permiso) {
-            Permission::create(['name'=>$permiso]);
+
+    public function run(): void
+    {
+        // firstOrCreate: se puede ejecutar varias veces sin duplicar permisos
+        foreach (self::PERMISOS as $permiso) {
+            Permission::firstOrCreate(['name' => $permiso, 'guard_name' => 'web']);
         }
     }
 }

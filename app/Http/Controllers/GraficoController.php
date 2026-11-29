@@ -12,6 +12,11 @@ use Illuminate\Http\Request;
 
 class GraficoController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:ver-reporte');
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -19,8 +24,8 @@ class GraficoController extends Controller
     {
         $productos = Producto::all();
         $gastos = DetalleIngreso::all();
-        $ingresos = Ingreso::all();
-        $ventas = orden::all();
+        $ingresos = Ingreso::orderBy('created_at')->get();
+        $ventas = orden::orderBy('created_at')->get();
         $platos = plato::all();
         $total = DetalleIngreso::selectRaw('IdIngreso, sum(CostoTotal) as total')->groupBy('IdIngreso')->get();
         $total_ventas = detalle_orden::selectRaw('IdOrdens, sum(CostoTotal) as total')->groupBy('IdOrdens')->get();

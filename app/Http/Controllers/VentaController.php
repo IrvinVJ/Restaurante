@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\cliente;
 use App\Models\detalle_orden;
+use App\Models\Empresa;
 use App\Models\estado_venta;
 use App\Models\orden;
 use App\Models\presupuesto;
@@ -21,7 +22,7 @@ class VentaController extends Controller
         //$this->middleware('auth'); //ya no se le pone esta línea de código prque está en el archivo de rutas web.php
 
         $this->middleware('permission:ver-venta|crear-venta|editar-venta|borrar-venta', ['only' => ['index']]);
-        $this->middleware('permission:crear-venta', ['only' =>  'create', 'store']);
+        $this->middleware('permission:crear-venta', ['only' => ['create', 'store']]);
         $this->middleware('permission:editar-venta', ['only' => ['edit', 'update']]);
         $this->middleware('permission:borrar-venta', ['only' => ['destroy']]);
     }
@@ -33,7 +34,8 @@ class VentaController extends Controller
     }
 
 
-    public function pdf(){
+    public function pdf()
+    {
         $detalle_o = DB::select('select o.IdOrdens, o.IdMesa, o.IdEstadoOrdens, o.created_at,
         eo.IdEstadoOrdens, eo.DescripcionEstadoOrdens,
         m.IdMesa, m.IdEstadoMesas,
@@ -59,9 +61,10 @@ class VentaController extends Controller
         $ventas = orden::all();
         $total_ventas = detalle_orden::selectRaw('IdOrdens, sum(CostoTotal) as total')->groupBy('IdOrdens')->get();
 
-        $pdf = Pdf::loadView('ventas.pdf', compact('detalle_o', 'total', 'total_ventas', 'ventas'));
-        return view('ventas.pdf', compact('detalle_o', 'total', 'total_ventas', 'ventas'));
-        //return $pdf->stream();
+        $pdf = Pdf::loadView('ventas.pdf', compact('detalle_o', 'total', 'total_ventas', 'ventas'))
+            ->setPaper('a4', 'portrait');
+        //return view('ventas.pdf', compact('detalle_o', 'total', 'total_ventas', 'ventas'));
+        return $pdf->stream('reporte-ventas.pdf');
     }
 
 
@@ -77,59 +80,75 @@ class VentaController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-
-    }
+    public function store(Request $request) {}
 
     /**
      * Display the specified resource.
      */
+    // Asegúrate de tener en la parte superior del controlador:
+    // use Barryvdh\DomPDF\Facade\Pdf;
+    // use App\Models\Cliente; // si usas new Cliente()
+
     public function show($IdVenta)
     {
-        $venta = DB::table('ventas as v')
-        ->join('ordens as o', 'v.IdOrdens', '=', 'o.IdOrdens')
-        ->select('o.created_at', 'v.IdTipoDocumento', 'v.Serie','v.Correlativo')
-        ->where('v.IdVenta','=',$IdVenta)->first();
+        $empresa = Empresa::first();
 
-        $detalle_v = DB::select('select o.IdOrdens, o.IdEstadoOrdens,
-        p.IdPlato, p.NombrePlato, p.PrecioPlato,
-        deo.IdDetalleOrdens, deo.Cantidad, deo.IdOrdens, deo.IdPlato, deo.CostoTotal,
-        v.IdVenta, v.IdEstadoVentas, v.IdTipoDocumento, v.IdOrdens
+        $venta = DB::table('ventas as v')
+            ->join('ordens as o', 'v.IdOrdens', '=', 'o.IdOrdens')
+            ->select('o.created_at', 'v.IdTipoDocumento', 'v.Serie', 'v.Correlativo')
+            ->where('v.IdVenta', '=', $IdVenta)
+            ->first();
+
+        if (!$venta) {
+            abort(404, 'Venta no encontrada.');
+        }
+
+        $detalle_v = DB::select('
+        select o.IdOrdens, o.IdEstadoOrdens,
+               p.IdPlato, p.NombrePlato, p.PrecioPlato,
+               deo.IdDetalleOrdens, deo.Cantidad, deo.CostoTotal,
+               v.IdVenta, v.IdEstadoVentas, v.IdTipoDocumento, v.IdOrdens
         from ventas v
-        inner join ordens o
-        on v.IdOrdens = o.IdOrdens
-        inner join detalle_ordens deo
-        on deo.IdOrdens = o.IdOrdens
-        inner join platos p
-        on deo.IdPlato = p.IdPlato
-        where v.IdVenta= '.$IdVenta.' ');
+        inner join ordens o on v.IdOrdens = o.IdOrdens
+        inner join detalle_ordens deo on deo.IdOrdens = o.IdOrdens
+        inner join platos p on deo.IdPlato = p.IdPlato
+        where v.IdVenta = ?
+    ', [$IdVenta]);
 
         $cliente = DB::table('ventas as v')
-        ->join('ordens as o', 'v.IdOrdens', '=', 'o.IdOrdens')
-        ->join('detalle_ordens as deo', 'deo.IdOrdens', '=', 'o.IdOrdens')
-        ->join('detalle_reservaciones as der', 'deo.IdDetalleOrdens', '=', 'der.IdDetalleOrdens')
-        ->join('clientes as c', 'c.IdCliente', '=', 'der.IdCliente')
-        ->select('c.Dni', DB::raw('concat(c.NombresCliente, " ", c.ApellidosCliente) as NombreCompleto'), 'c.NroTelefono')
-        ->where('v.IdVenta','=',$IdVenta)->first();
-        if($cliente == null){
-            $cliente = new cliente();
-            $cliente->Dni = '00000000';
-            $cliente->NombreCompleto= 'Sin Nombre';
-            $cliente->NroTelefono = '999-999-999';
+            ->join('ordens as o', 'v.IdOrdens', '=', 'o.IdOrdens')
+            ->join('detalle_ordens as deo', 'deo.IdOrdens', '=', 'o.IdOrdens')
+            ->join('detalle_reservaciones as der', 'deo.IdDetalleOrdens', '=', 'der.IdDetalleOrdens')
+            ->join('clientes as c', 'c.IdCliente', '=', 'der.IdCliente')
+            ->select(
+                'c.Dni',
+                DB::raw("concat(c.NombresCliente, ' ', c.ApellidosCliente) as NombreCompleto"),
+                'c.NroTelefono'
+            )
+            ->where('v.IdVenta', '=', $IdVenta)
+            ->first();
+
+        if ($cliente == null) {
+            $cliente = (object) [
+                'Dni' => '00000000',
+                'NombreCompleto' => 'Sin Nombre',
+                'NroTelefono' => '999-999-999',
+            ];
         }
 
-        $serie = '';
-        $correlativo = '';
-        if($venta->IdTipoDocumento == 1){
-            $serie = "B001";
-        }elseif ($venta->IdTipoDocumento == 2) {
-            $serie = "F001";
-        }elseif ($venta->IdTipoDocumento == 3) {
-            $serie = "P001";
+        if ($venta->IdTipoDocumento == 1) {
+            return view('ticket.ticketventa', compact('detalle_v', 'cliente', 'venta', 'empresa'));
+        } elseif ($venta->IdTipoDocumento == 2) {
+            $serie = $venta->Serie ?: 'NV001';
+            $correlativo = $venta->Correlativo;
+
+            $pdf = Pdf::loadView('ticket.notaventa', compact('detalle_v', 'cliente', 'venta', 'empresa', 'serie', 'correlativo'));
+            $nombreArchivo = 'Nota_Venta_' . $serie . '-' . ($correlativo ?: $IdVenta) . '.pdf';
+
+            return $pdf->stream($nombreArchivo);
         }
-        //dd($detalle_v, $cliente);
-        return view('ticket.ticketventa', compact('detalle_v', 'cliente', 'venta'));
+
+        abort(400, 'Tipo de documento no soportado.');
     }
 
     function IndiceNumeroDocumentoVenta($Num)
@@ -197,29 +216,28 @@ class VentaController extends Controller
      */
     public function update(Request $request, Venta $venta)
     {
-        try{
+        try {
             DB::beginTransaction();
-        $venta -> IdEstadoVentas = $request -> IdEstadoVentas;
+            $venta->IdEstadoVentas = $request->IdEstadoVentas;
 
-        $venta -> IdTipoDocumento = $request -> IdTipoDocumento;
-        $serie = '';
-        $correlativo = '';
-        if($venta->IdTipoDocumento == 1){
-            $serie = "B001";
-        }elseif ($venta->IdTipoDocumento == 2) {
-            $serie = "F001";
-        }elseif ($venta->IdTipoDocumento == 3) {
-            $serie = "P001";
-        }
-        $venta->Serie = $serie;
-        $venta -> save();
+            $venta->IdTipoDocumento = $request->IdTipoDocumento;
+            $serie = '';
+            $correlativo = '';
+            if ($venta->IdTipoDocumento == 1) {
+                $serie = "B001";
+            } elseif ($venta->IdTipoDocumento == 2) {
+                $serie = "F001";
+            } elseif ($venta->IdTipoDocumento == 3) {
+                $serie = "P001";
+            }
+            $venta->Serie = $serie;
+            $venta->save();
 
-        DB::commit();
-        }catch(\Exception $e){
+            DB::commit();
+        } catch (\Exception $e) {
             DB::rollback();
         }
         return redirect('ventas')->with('success', 'Estado de Venta actualizado correctamente!');
-
     }
 
     /**
@@ -232,7 +250,7 @@ class VentaController extends Controller
 
     public function actualizarStockDespuesDeVenta(Venta $venta)
     {
-        try{
+        try {
             DB::beginTransaction();
             $detalleOrdens = detalle_orden::all();
             $presupuesto = presupuesto::all();
@@ -249,7 +267,7 @@ class VentaController extends Controller
                 }
             }
             DB::commit();
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             DB::rollback();
         }
     }

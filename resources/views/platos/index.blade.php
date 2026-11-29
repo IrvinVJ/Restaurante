@@ -8,97 +8,193 @@
 @stop
 
 @section('content')
-    <section class="section">
-        <div class="section-header">
-            <h3 class="page__heading">Platos</h3>
+    <section class="section py-4">
+
+        <!-- Header de la vista de Platos y Menú -->
+        <div class="dashboard-header mb-4 p-3 p-md-4 rounded-lg shadow-sm">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+
+                <!-- Logo e Información -->
+                <div class="d-flex flex-column flex-md-row align-items-center">
+
+                    <!-- Logo -->
+                    <div class="dashboard-logo mb-3 mb-md-0 mr-md-4">
+                        <img src="{{ asset('vendor/adminlte/dist/img/logo-venjavtech.svg') }}" alt="Logo VENJAV TECH"
+                            class="img-fluid">
+                    </div>
+
+                    <!-- Información -->
+                    <div class="text-center text-md-left">
+
+                        <span class="dashboard-label">
+                            PLATAFORMA DE GESTIÓN EMPRESARIAL
+                        </span>
+
+                        <h3 class="dashboard-title mb-1">
+                            Gestión de Platos y Menú
+                        </h3>
+
+                        <p class="dashboard-description mb-0">
+                            Administra el catálogo de platos, precios y categorías del restaurante.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Acciones Principales -->
+                <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-3 mt-md-0">
+
+                    @can('crear-plato')
+                        <button
+                            class="btn text-white px-3 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold"
+                            data-toggle="modal" data-target="#CrearPlato"
+                            style="background-color: #EA580C; border-color: #EA580C;">
+
+                            <i class="fa fa-plus"></i>
+                            <span>Nuevo Plato</span>
+
+                        </button>
+                    @endcan
+
+                    @can('ver-reporte')
+                        <a class="btn btn-outline-danger px-3 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold"
+                            href="{{ route('platos.pdf') }}" target="_blank">
+
+                            <i class="fa fa-file-pdf"></i>
+                            <span>Exportar PDF</span>
+
+                        </a>
+                    @endcan
+
+                </div>
+
+            </div>
+
         </div>
 
         <div class="section-body">
             <div class="row">
                 <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
 
-                            <div class="row">
-                                <div class="col-6">
-                                    @can('crear-plato')
-                                        <button class="btn btn-warning" data-toggle="modal"
-                                            data-target="#CrearPlato"><i class="fa fa-plus"></i> Nuevo</button>
-                                    @endcan
-                                </div>
-                                <div class="col-6" align="right">
-                                    <form action="{{ route('platos.pdf') }}" method="GET">
-                                        @can('ver-reporte')
-                                            <a class="btn btn-danger" href="{{ route('platos.pdf') }}" target="_blank"><i
-                                                    class="fa fa-file-pdf"> PDF</i></a>
-                                        @endcan
-                                    </form>
-                                </div>
+                    <!-- Tarjeta Contenedora Principal -->
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-body p-4">
 
-                            </div>
-
-                            <br><br>
+                            <!-- Modal de Creación -->
                             @include('platos.ModalCrear')
 
-                            <table class="table table-striped mt-2" id="tblPlatos">
-                                <thead style="background-color:#6777ef">
-                                    <th style="display: none;">ID</th>
-                                    <th style="color:#fff;">Plato</th>
-                                    <th style="color:#fff;">Precio</th>
-                                    <th style="color:#fff;">Categoría</th>
-                                    <th style="color:#fff;">Acciones</th>
-                                </thead>
-
-                                <tbody>
-                                    @foreach ($platos as $item)
+                            <!-- Tabla Estilizada y Responsiva -->
+                            <div class="table-responsive rounded-3 border border-secondary border-opacity-10">
+                                <table class="table table-hover align-middle mb-0" id="tblPlatos">
+                                    <thead class="text-uppercase text-white"
+                                        style="background-color: #EA580C; font-size: 0.75rem; letter-spacing: 0.5px;">
                                         <tr>
-                                            <td style="display: none;">{{ $item->IdPlato }}</td>
-                                            <td>{{ $item->NombrePlato }}</td>
-                                            <td>{{ $item->PrecioPlato }}</td>
-                                            <td>{{ $item->NombreCategoriaPlato }}</td>
-
-                                            <td>
-                                                <div class="btn-group" role="group">
-
-                                                    <form action="{{ route('platos.edit', $item->IdPlato) }}" method="GET" style="margin-right: 5px;">
-                                                        @can('editar-plato')
-                                                            <!--<button class="btn btn-info" data-toggle="modal" data-target="#EditarPlato{{ $item->IdPlato }}">Editar</button>-->
-                                                            <a class="btn btn-info"
-                                                                href="{{ route('platos.edit', $item->IdPlato) }}"><i class="fa fa-edit"></i> Editar</a>
-                                                        @endcan
-                                                    </form>
-                                                    <form action="{{ route('platos.destroy', $item->IdPlato) }}" method="POST" style="margin-right: 5px;">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        @can('borrar-plato')
-                                                            <button type="submit" class="btn btn-danger btnEliminar"><i class="fa fa-trash"></i> Borrar</button>
-                                                        @endcan
-                                                    </form>
-                                                </div>
-                                            </td>
+                                            <th style="display: none;">ID</th>
+                                            <th class="py-3 px-4">Plato</th>
+                                            <th class="py-3 px-4">Precio</th>
+                                            <th class="py-3 px-4">Categoría</th>
+                                            <th class="py-3 px-4 text-center">Acciones</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach ($platos as $item)
+                                            <tr class="border-bottom border-light">
+                                                <td style="display: none;">{{ $item->IdPlato }}</td>
+                                                <td class="py-3 px-4 fw-semibold text-dark">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <i class="fa fa-utensils text-muted small"></i>
+                                                        <span>{{ $item->NombrePlato }}</span>
+                                                    </div>
+                                                </td>
+                                                <td class="py-3 px-4 fw-bold text-dark">
+                                                    S/. {{ number_format($item->PrecioPlato, 2) }}
+                                                </td>
+                                                <td class="py-3 px-4">
+                                                    <span class="badge px-2 py-1 fw-semibold"
+                                                        style="background-color: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA;">
+                                                        {{ $item->NombreCategoriaPlato }}
+                                                    </span>
+                                                </td>
+
+                                                <td class="py-3 px-4 text-center">
+                                                    <div class="d-inline-flex align-items-center gap-1" role="group">
+
+                                                        <!-- Botón Editar -->
+                                                        @can('editar-plato')
+                                                            <a class="btn btn-sm btn-outline-info px-2 py-1 rounded-2"
+                                                                href="{{ route('platos.edit', $item->IdPlato) }}"
+                                                                title="Editar Plato">
+                                                                <i class="fa fa-edit"></i> Editar
+                                                            </a>
+                                                        @endcan
+
+                                                        <!-- Botón Borrar (Clases integradas para myscripts.js) -->
+                                                        @can('borrar-plato')
+                                                            <form action="{{ route('platos.destroy', $item->IdPlato) }}"
+                                                                method="POST" class="formEliminar d-inline m-0">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit"
+                                                                    class="btn btn-sm btn-outline-danger px-2 py-1 rounded-2 btnEliminar"
+                                                                    title="Eliminar Plato">
+                                                                    <i class="fa fa-trash"></i> Borrar
+                                                                </button>
+                                                            </form>
+                                                        @endcan
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
 
     </section>
-
-
-
 @stop
 
 @section('css')
+    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <style>
+        .table-hover tbody tr:hover {
+            background-color: rgba(234, 88, 12, 0.03);
+        }
 
+        .btn-outline-info:hover {
+            background-color: #0dcaf0;
+            color: #000 !important;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            color: #fff !important;
+        }
+
+        /* Personalización sutil para la paginación de DataTables */
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: #EA580C !important;
+            border-color: #EA580C !important;
+            color: white !important;
+            border-radius: 4px;
+        }
+    </style>
 @stop
 
 @section('js')
     <!-- Cargar SweetAlert2 desde CDN -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Cargar scripts globales corporativos -->
+    <script src="{{ asset('js/myscripts.js') }}"></script>
 
     <script>
         $(document).ready(function() {
@@ -119,35 +215,20 @@
                 },
             });
 
-            // Manejar el clic del botón de eliminar usando delegación de eventos
-          $(document).on('click', '.btnEliminar', function(event) {
-                event.preventDefault();
-                const form = $(this).closest('form');
-                Swal.fire({
-                    title: '¿Estás seguro?',
-                    text: "¡No podrás revertir esto!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Sí, borrar',
-                    cancelButtonText: 'Cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
-            });
+            // Inicializamos el borrado seguro mediante la función global o delegación
+            inicializarEliminarBoton('.btnEliminar');
         });
     </script>
-     @if(session('success'))
-     <script>
-         Swal.fire({
-             title: '¡Éxito!',
-             text: '{{ session('success') }}',
-             icon: 'success',
-             confirmButtonText: 'Aceptar'
-         });
-     </script>
-     @endif
+
+    @if (session('success'))
+        <script>
+            Swal.fire({
+                title: '¡Éxito!',
+                text: '{{ session('success') }}',
+                icon: 'success',
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#EA580C'
+            });
+        </script>
+    @endif
 @stop

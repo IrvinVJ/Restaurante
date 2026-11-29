@@ -18,7 +18,7 @@ class PresupuestoController extends Controller
         //$this->middleware('auth'); //ya no se le pone esta línea de código prque está en el archivo de rutas web.php
 
         $this->middleware('permission:ver-presupuesto|crear-presupuesto|editar-presupuesto|borrar-presupuesto', ['only' => ['index']]);
-        $this->middleware('permission:crear-presupuesto', ['only' =>  'create', 'store']);
+        $this->middleware('permission:crear-presupuesto', ['only' => ['create', 'store']]);
         $this->middleware('permission:editar-presupuesto', ['only' => ['edit', 'update']]);
         $this->middleware('permission:borrar-presupuesto', ['only' => ['destroy']]);
     }
@@ -89,7 +89,7 @@ class PresupuestoController extends Controller
         on pr.IdProducto=prod.IdProducto
         inner join unidad_medidas um
         on prod.IdUnidadMedida=um.IdUnidadMedida
-        where pr.IdPlato=' .$IdPlato.' ');
+        where pr.IdPlato = ?', [(int) $IdPlato]);
         $total = presupuesto::where('IdPlato', $IdPlato)->sum('CostoTotal');
         //dd($total);
         return view('presupuesto.detalles', compact('detalle_p', 'total'));

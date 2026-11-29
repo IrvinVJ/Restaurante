@@ -19,7 +19,6 @@ return new class extends Migration
         });
         DB::table('estado_mesas')->insert(['DescripcionEstadoMesas'=>'Libre']);
         DB::table('estado_mesas')->insert(['DescripcionEstadoMesas'=>'Ocupada']);
-        DB::table('estado_mesas')->insert(['DescripcionEstadoMesas'=>'Reservada']);
     }
 
     /**

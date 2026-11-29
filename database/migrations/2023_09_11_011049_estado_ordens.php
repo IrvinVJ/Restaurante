@@ -19,7 +19,6 @@ return new class extends Migration
         });
         DB::table('estado_ordens')->insert(['DescripcionEstadoOrdens'=>'En Proceso']);
         DB::table('estado_ordens')->insert(['DescripcionEstadoOrdens'=>'Atendida']);
-        DB::table('estado_ordens')->insert(['DescripcionEstadoOrdens'=>'Anulada']);
     }
 
     /**

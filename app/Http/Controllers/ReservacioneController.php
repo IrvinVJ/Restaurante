@@ -17,6 +17,15 @@ use Illuminate\Support\Facades\DB;
 
 class ReservacioneController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:ver-reservacion|crear-reservacion|editar-reservacion|borrar-reservacion', ['only' => ['index', 'show']]);
+        $this->middleware('permission:crear-reservacion', ['only' => ['create', 'store']]);
+        $this->middleware('permission:crear-pedido|crear-reservacion', ['only' => ['reservacion', 'storeorden']]);
+        $this->middleware('permission:editar-reservacion', ['only' => ['edit', 'update']]);
+        $this->middleware('permission:borrar-reservacion', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -71,7 +80,7 @@ class ReservacioneController extends Controller
         $clientes = DB::select('select c.IdCliente, c.NombresCliente, c.ApellidosCliente from clientes c
         inner join reservaciones r
         on c.IdCliente = r.IdCliente
-        where r.IdReservacion = ' . $IdReservacion);
+        where r.IdReservacion = ?', [(int) $IdReservacion]);
         //dd($clientes);
         return view('reservaciones.Pedido', compact('reservacione', 'ordens', 'est_o', 'platos', 'mesas', 'clientes'));
     }
@@ -109,7 +118,7 @@ class ReservacioneController extends Controller
             //dd($venta);
             $venta->save();
             //Actualizando estado de la mesa en la tabla mesas
-            $mesa = DB::update('update mesas set IdEstadoMesas = 3 where IdMesa =' . $request->IdMesa . ' ');
+            DB::table('mesas')->where('IdMesa', (int) $request->IdMesa)->update(['IdEstadoMesas' => 3]);
             // Aqui comienza la instrucción para ingresar a platos
             $array = array();
             $array = $request->plato;
@@ -176,7 +185,7 @@ class ReservacioneController extends Controller
         //$detalle_reservacione->IdDetalleOrdens = $detalle->IdDetalleOrdens;
         //$detalle_reservacione->IdCliente = $request->IdCliente;
         //dd($detalle_reservacione);
-        $detalle_reservacione->save();
+        //$detalle_reservacione->save();
         return redirect('reservaciones')->with('success', 'Pedido realizado satisfactoriamente!');
     }
 
@@ -260,13 +269,13 @@ class ReservacioneController extends Controller
         on der.IdReservacion = r.IdReservacion
         inner join clientes c
         on r.IdCliente = c.IdCliente
-        where der.IdReservacion=' . $IdReservacion . ' ');
+        where der.IdReservacion = ?', [(int) $IdReservacion]);
         //where deo.IdOrdens=' .$request->IdOrdens.' ');
 
         $clientes = DB::select('select c.IdCliente, c.NombresCliente, c.ApellidosCliente from clientes c
         inner join reservaciones r
         on c.IdCliente = r.IdCliente
-        where r.IdReservacion = ' . $IdReservacion);
+        where r.IdReservacion = ?', [(int) $IdReservacion]);
         $reservacione = reservacione::all();
         $reservacione = reservacione::find($IdReservacion);
 

@@ -15,7 +15,7 @@ class PlatoController extends Controller
         //$this->middleware('auth'); //ya no se le pone esta línea de código prque está en el archivo de rutas web.php
 
         $this->middleware('permission:ver-plato|crear-plato|editar-plato|borrar-plato', ['only'=>['index']]);
-        $this->middleware('permission:crear-plato',['only' =>  'create','store']);
+        $this->middleware('permission:crear-plato',['only' => ['create', 'store']]);
         $this->middleware('permission:editar-plato', ['only'=>['edit','update']]);
         $this->middleware('permission:borrar-plato', ['only'=>['destroy']]);
     }
@@ -36,9 +36,10 @@ class PlatoController extends Controller
 
         $total_platos = detalle_orden::selectRaw('IdPlato, sum(Cantidad) as cant_platos_pedidos')->groupBy('IdPlato')->get();
         $platos = plato::all();
-        $pdf = Pdf::loadView('platos.pdf', compact('total_platos', 'platos'));
-        return view('platos.pdf', compact('total_platos', 'platos'));
-        //return $pdf->stream();
+        $pdf = Pdf::loadView('platos.pdf', compact('platos', 'total_platos'))
+              ->setPaper('a4', 'portrait');
+        //return view('platos.pdf', compact('total_platos', 'platos'));
+        return $pdf->stream('reporte-platos-demanda.pdf');
     }
     /**
      * Show the form for creating a new resource.

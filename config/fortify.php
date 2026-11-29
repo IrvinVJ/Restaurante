@@ -132,7 +132,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration(), // Desactivado: los usuarios los crea el administrador
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),

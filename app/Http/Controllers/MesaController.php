@@ -14,7 +14,7 @@ class MesaController extends Controller
         //$this->middleware('auth'); //ya no se le pone esta línea de código prque está en el archivo de rutas web.php
 
         $this->middleware('permission:ver-mesa|crear-mesa|editar-mesa|borrar-mesa', ['only' => ['index']]);
-        $this->middleware('permission:crear-mesa', ['only' =>  'create', 'store']);
+        $this->middleware('permission:crear-mesa', ['only' => ['create', 'store']]);
         $this->middleware('permission:editar-mesa', ['only' => ['edit', 'update']]);
         $this->middleware('permission:borrar-mesa', ['only' => ['destroy']]);
     }
@@ -22,15 +22,14 @@ class MesaController extends Controller
     public function index()
     {
 
-            //$mesas = mesa::all();
-            $mesas = DB::select('select m.IdMesa, m.IdEstadoMesas,
-            em.IdEstadoMesas, em.DescripcionEstadoMesas
-            from mesas m
-            inner join estado_mesas em
-            on m.IdEstadoMesas = em.IdEstadoMesas');
-            $est_mesa = estado_mesa::all();
-            return view('mesas.index', compact('mesas', 'est_mesa'));
-
+        // Obtenemos los datos con DB::select y los convertimos inmediatamente en Colección
+        $mesas = collect(DB::select('select m.IdMesa, m.IdEstadoMesas,
+        em.IdEstadoMesas, em.DescripcionEstadoMesas
+        from mesas m
+        inner join estado_mesas em
+        on m.IdEstadoMesas = em.IdEstadoMesas'));
+        $est_mesa = estado_mesa::all();
+        return view('mesas.index', compact('mesas', 'est_mesa'));
     }
 
     /**
@@ -46,17 +45,17 @@ class MesaController extends Controller
      */
     public function store(Request $request)
     {
-        request()->validate([
-            'IdEstadoMesas' => 'required',
+        $datos = $request->validate([
+            'IdEstadoMesas' => 'required|integer|exists:estado_mesas,IdEstadoMesas',
         ]);
-        try{
+        try {
             DB::beginTransaction();
-            mesa::create($request->all());
+            mesa::create(['IdEstadoMesas' => $datos['IdEstadoMesas']]);
             DB::commit();
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             DB::rollBack();
-            }
-            return redirect('mesas')->with('success', 'Nueva mesa creada!');
+        }
+        return redirect('mesas')->with('success', 'Nueva mesa creada!');
     }
 
     /**
@@ -83,17 +82,17 @@ class MesaController extends Controller
      */
     public function update(Request $request, mesa $mesa)
     {
-        try{
+        $datos = $request->validate([
+            'IdEstadoMesas' => 'required|integer|exists:estado_mesas,IdEstadoMesas',
+        ]);
+        try {
             DB::beginTransaction();
-            request()->validate([
-                'IdEstadoMesas' => 'required',
-            ]);
-            $mesa->update($request->all());
+            $mesa->update(['IdEstadoMesas' => $datos['IdEstadoMesas']]);
             DB::commit();
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             DB::rollBack();
-            }
-            return redirect('mesas')->with('success', 'Mesa actualizada!');
+        }
+        return redirect('mesas')->with('success', 'Mesa actualizada!');
     }
 
     /**
@@ -101,11 +100,11 @@ class MesaController extends Controller
      */
     public function destroy(mesa $mesa)
     {
-        try{
+        try {
             DB::beginTransaction();
             $mesa->delete();
             DB::commit();
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             DB::rollBack();
         }
         return redirect('mesas')->with('success', 'Mesa eliminada!');

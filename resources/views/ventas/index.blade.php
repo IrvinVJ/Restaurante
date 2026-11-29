@@ -8,189 +8,243 @@
 @stop
 
 @section('content')
-    <section class="section">
-        <div class="section-header">
-            <h3 class="page__heading">Ventas</h3>
+    <section class="section py-4">
+
+        <!-- Header de la seccion Ventas -->
+        <div class="dashboard-header mb-4 p-3 p-md-4 rounded-lg shadow-sm">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+
+                <!-- Logo e Información -->
+                <div class="d-flex flex-column flex-md-row align-items-center">
+
+                    <!-- Logo -->
+                    <div class="dashboard-logo mb-3 mb-md-0 mr-md-4">
+                        <img src="{{ asset('vendor/adminlte/dist/img/logo-venjavtech.svg') }}" alt="Logo VENJAV TECH"
+                            class="img-fluid">
+                    </div>
+
+                    <!-- Información -->
+                    <div class="text-center text-md-left">
+
+                        <span class="dashboard-label">
+                            PLATAFORMA DE GESTIÓN EMPRESARIAL
+                        </span>
+
+                        <h3 class="dashboard-title mb-1">
+                            Gestión de Ventas
+                        </h3>
+
+                        <p class="dashboard-description mb-0">
+                            Administra el registro de comprobantes, pagos y estado de las transacciones.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Acciones Principales -->
+                <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-3 mt-md-0">
+
+                    @can('ver-reporte')
+                        <a class="btn btn-outline-danger px-3 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold"
+                            href="{{ route('ventas.pdf') }}" target="_blank">
+
+                            <i class="fa fa-file-pdf"></i>
+                            <span>Exportar PDF</span>
+
+                        </a>
+                    @endcan
+
+                </div>
+
+            </div>
+
         </div>
 
         <div class="section-body">
             <div class="row">
                 <div class="col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-6">
 
-                                </div>
-                                <div class="col-6" align="right">
-                                    <form action="{{ route('ventas.pdf') }}" method="GET">
-                                        @can('ver-reporte')
-                                            <a class="btn btn-danger" href="{{ route('ventas.pdf') }}" target="_blank"><i class="fa fa-file-pdf"> PDF</i></a>
-                                        @endcan
-                                    </form>
-                                </div>
+                    <!-- Tarjeta Contenedora Principal -->
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-body p-4">
 
-                            </div>
-                            <br>
-
-                            <table class="table table-striped mt-2" id="tblVentas">
-                                <thead style="background-color:#6777ef">
-                                    <th style="display: none;">ID</th>
-                                    <th style="color:#fff;">Orden</th>
-                                    <!--<th style="color:#fff;">Mesa</th>-->
-                                    <th style="color:#fff;">Estado</th>
-                                    <th style="color:#fff;">Tipo Documento</th>
-                                    <th style="color:#fff;">Acciones</th>
-                                </thead>
-
-                                <tbody>
-                                    @foreach ($ventas as $item)
+                            <!-- Tabla Estilizada y Responsiva -->
+                            <div class="table-responsive rounded-3 border border-secondary border-opacity-10">
+                                <table class="table table-hover align-middle mb-0" id="tblVentas">
+                                    <thead class="text-uppercase text-white"
+                                        style="background-color: #EA580C; font-size: 0.75rem; letter-spacing: 0.5px;">
                                         <tr>
-                                            <td style="display: none;">{{ $item->IdVenta }}</td>
-                                            <td>{{ $item->IdOrdens }}</td>
-                                            @if ($item->IdEstadoVentas == 1)
-                                                        <td>
-                                                            <h5><span class="badge badge-warning">Pendiente</span></h5>
-                                                        </td>
-                                            @endif
-                                            @if ($item->IdEstadoVentas == 2)
-                                                        <td>
-                                                            <h5><span class="badge badge-success">Realizada</span></h5>
-                                                        </td>
-                                            @endif
-
-                                            @if ($item->IdTipoDocumento == 1)
-                                                        <td>Boleta</td>
-                                            @endif
-                                            @if ($item->IdTipoDocumento == 2)
-                                                        <td>Factura</td>
-                                            @endif
-                                            @if ($item->IdTipoDocumento == 3)
-                                                        <td>Recibo</td>
-                                            @endif
-
-                                            <td>
-                                                <div class="btn-group" role="group">
-                                                    <form action="{{ route('ventas.edit',$item->IdVenta) }}" method="GET" style="margin-right: 5px;">
-                                                        @can('editar-venta')
-                                                        <a class="btn btn-info" href="{{ route('ventas.edit',$item->IdVenta) }}"><i class="fa fa-edit"></i> Editar</a>
-                                                        @endcan
-                                                    </form>
-
-                                                    @if ($item->IdEstadoVentas == 2)
-
-
-                                                    <form action="{{ route('ventas.show',$item->IdVenta) }}" method="GET" style="margin-right: 5px;">
-                                                        <a class="btn btn-success" href="{{ route('ventas.show',$item->IdVenta) }}"><i class="fa fa-print"></i> Ticket</a>
-                                                    </form>
-
-                                                    @endif
-
-                                                    <form action="{{ route('ventas.destroy',$item->IdVenta) }}" method="POST" style="margin-right: 5px;">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        @can('borrar-venta')
-                                                        <button type="submit" class="btn btn-danger btnEliminar"><i class="fa fa-trash"></i> Borrar</button>
-                                                        @endcan
-                                                    </form>
-                                                </div>
-                                            </td>
+                                            <th style="display: none;">ID</th>
+                                            <th class="py-3 px-4">Orden</th>
+                                            <th class="py-3 px-4">Estado</th>
+                                            <th class="py-3 px-4">Tipo Documento</th>
+                                            <th class="py-3 px-4 text-center">Acciones</th>
                                         </tr>
+                                    </thead>
 
+                                    <tbody>
+                                        @foreach ($ventas as $item)
+                                            <tr class="border-bottom border-light">
+                                                <td style="display: none;">{{ $item->IdVenta }}</td>
+                                                <td class="py-3 px-4 fw-bold text-dark">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <i class="fa fa-receipt text-muted small"></i>
+                                                        <span>Orden #{{ $item->IdOrdens }}</span>
+                                                    </div>
+                                                </td>
 
+                                                <!-- Estado de Venta -->
+                                                <td class="py-3 px-4">
+                                                    @if ($item->IdEstadoVentas == 1)
+                                                        <span class="badge px-2 py-1 fw-semibold"
+                                                            style="background-color: #FFEDD5; color: #C2410C;">
+                                                            Pendiente
+                                                        </span>
+                                                    @elseif ($item->IdEstadoVentas == 2)
+                                                        <span class="badge px-2 py-1 fw-semibold"
+                                                            style="background-color: #DCFCE7; color: #15803D;">
+                                                            Realizada
+                                                        </span>
+                                                    @endif
+                                                </td>
 
-                                    @endforeach
-                                </tbody>
-                            </table>
+                                                <!-- Tipo de Documento -->
+                                                <td class="py-3 px-4">
+                                                    @if ($item->IdTipoDocumento == 1)
+                                                        <span
+                                                            class="badge bg-light text-dark border px-2 py-1">Recibo</span>
+                                                    @elseif ($item->IdTipoDocumento == 2)
+                                                        <span
+                                                            class="badge bg-light text-dark border px-2 py-1">Nota de Venta</span>
+                                                    @endif
+                                                </td>
+
+                                                <!-- Acciones -->
+                                                <td class="py-3 px-4 text-center">
+                                                    <div class="d-inline-flex align-items-center gap-1" role="group">
+
+                                                        <!-- Botón Editar -->
+                                                        @can('editar-venta')
+                                                            <a class="btn btn-sm btn-outline-info px-2 py-1 rounded-2"
+                                                                href="{{ route('ventas.edit', $item->IdVenta) }}"
+                                                                title="Editar Venta">
+                                                                <i class="fa fa-edit"></i> Editar
+                                                            </a>
+                                                        @endcan
+
+                                                        <!-- Botón Ticket (Solo si está realizada) -->
+                                                        @if ($item->IdEstadoVentas == 2)
+                                                            <a class="btn btn-sm btn-outline-success px-2 py-1 rounded-2"
+                                                                href="{{ route('ventas.show', $item->IdVenta) }}"
+                                                                title="Imprimir Ticket">
+                                                                <i class="fa fa-print"></i> Ticket
+                                                            </a>
+                                                        @endif
+
+                                                        <!-- Botón Borrar -->
+                                                        @can('borrar-venta')
+                                                            <form action="{{ route('ventas.destroy', $item->IdVenta) }}"
+                                                                method="POST" class="formEliminar d-inline m-0">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit"
+                                                                    class="btn btn-sm btn-outline-danger px-2 py-1 rounded-2 btnEliminar"
+                                                                    title="Eliminar Venta">
+                                                                    <i class="fa fa-trash"></i> Borrar
+                                                                </button>
+                                                            </form>
+                                                        @endcan
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
 
     </section>
-
-
-
 @stop
 
 @section('css')
+    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <style>
+        .table-hover tbody tr:hover {
+            background-color: rgba(234, 88, 12, 0.03);
+        }
 
+        .btn-outline-info:hover {
+            background-color: #0dcaf0;
+            color: #000 !important;
+        }
+
+        .btn-outline-success:hover {
+            background-color: #198754;
+            color: #fff !important;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            color: #fff !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: #EA580C !important;
+            border-color: #EA580C !important;
+            color: white !important;
+            border-radius: 4px;
+        }
+    </style>
 @stop
 
 @section('js')
     <!-- Cargar SweetAlert2 desde CDN -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Cargar scripts globales corporativos -->
+    <script src="{{ asset('js/myscripts.js') }}"></script>
 
     <script>
         $(document).ready(function() {
-          $('#tblVentas').DataTable({
-            responsive:true,
-            autoWidth:false,
-            "language": {
-            "lengthMenu": "Mostrar _MENU_ registros por página",
-            "zeroRecords": "Registro no encontrado",
-            "info": "Mostrando la página _PAGE_ de _PAGES_",
-            "infoEmpty": "No hay registros disponibles",
-            "infoFiltered": "(filtrado de _MAX_ registros totales)",
-            "search": "Buscar:",
-            "paginate":{
-              'next':'Siguiente',
-              'previous':'Anterior'
-            }
-            },
-            //dom: 'Bfrtip',
-            /*buttons: [
-              {
-                  extend:    'excelHtml5',
-                  text:      '<i class="fas fa-file-excel"></i>',
-                  titleAttr: 'Excel',
-                  className: 'btn btn-success'
-              },
-              {
-                  extend:    'pdfHtml5',
-                  text:      '<i class="fas fa-file-pdf"></i>',
-                  titleAttr: 'PDF',
-                  className: 'btn btn-danger'
-              },
-              {
-                  extend:    'print',
-                  text:      '<i class="fa fa-print"></i>',
-                  titleAttr: 'Imrpimir',
-                  className: 'btn btn-info'
-              },
-            ]
-            */
-          });
-          // Manejar el clic del botón de eliminar usando delegación de eventos
-          $(document).on('click', '.btnEliminar', function(event) {
-                event.preventDefault();
-                const form = $(this).closest('form');
-                Swal.fire({
-                    title: '¿Estás seguro?',
-                    text: "¡No podrás revertir esto!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Sí, borrar',
-                    cancelButtonText: 'Cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
+            $('#tblVentas').DataTable({
+                responsive: true,
+                autoWidth: false,
+                "language": {
+                    "lengthMenu": "Mostrar _MENU_ registros por página",
+                    "zeroRecords": "Registro no encontrado",
+                    "info": "Mostrando la página _PAGE_ de _PAGES_",
+                    "infoEmpty": "No hay registros disponibles",
+                    "infoFiltered": "(filtrado de _MAX_ registros totales)",
+                    "search": "Buscar:",
+                    "paginate": {
+                        'next': 'Siguiente',
+                        'previous': 'Anterior'
                     }
-                });
+                }
             });
-        } );
-      </script>
-      @if(session('success'))
-      <script>
-          Swal.fire({
-              title: '¡Éxito!',
-              text: '{{ session('success') }}',
-              icon: 'success',
-              confirmButtonText: 'Aceptar'
-          });
-      </script>
-      @endif
+
+            // Inicializar el botón de eliminación seguro con SweetAlert2
+            inicializarEliminarBoton('.btnEliminar');
+        });
+    </script>
+
+    @if (session('success'))
+        <script>
+            Swal.fire({
+                title: '¡Éxito!',
+                text: '{{ session('success') }}',
+                icon: 'success',
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#EA580C'
+            });
+        </script>
+    @endif
 @stop

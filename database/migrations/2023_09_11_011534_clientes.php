@@ -20,11 +20,6 @@ return new class extends Migration
             $table->string('NroTelefono');
             $table->timestamps();
         });
-        DB::table('clientes')->insert(['Dni'=>'75359962', 'NombresCliente'=>'Sthephanie Carolina', 'ApellidosCliente'=>'Cabrera Honorio', 'NroTelefono'=>'974139283']);
-        DB::table('clientes')->insert(['Dni'=>'77493445', 'NombresCliente'=>'Keyco Clesehisy', 'ApellidosCliente'=>'Chavez Quintana', 'NroTelefono'=>'970679846']);
-        DB::table('clientes')->insert(['Dni'=>'70492974', 'NombresCliente'=>'Angel Martin', 'ApellidosCliente'=>'Amaya Cruz', 'NroTelefono'=>'920842645']);
-        DB::table('clientes')->insert(['Dni'=>'76341435', 'NombresCliente'=>'Willian Samuel', 'ApellidosCliente'=>'Miranda Huaman', 'NroTelefono'=>'918661835']);
-        DB::table('clientes')->insert(['Dni'=>'75465390', 'NombresCliente'=>'Jorge Andres', 'ApellidosCliente'=>'Cotrina Oliva', 'NroTelefono'=>'952569688']);
     }
 
     /**

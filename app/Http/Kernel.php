@@ -68,5 +68,8 @@ class Kernel extends HttpKernel
         'role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
         'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
         'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
+        //planes de suscripción
+        'plan' => \App\Http\Middleware\VerificarPlan::class,
+        'suscripcion' => \App\Http\Middleware\VerificarSuscripcion::class,
     ];
 }

@@ -10,4 +10,9 @@ class Producto extends Model
     protected $primaryKey='IdProducto';
     protected $fillable =['NombreProducto', 'Stock', 'PrecioProducto'];
     use HasFactory;
+
+    public function unidadMedida()
+    {
+        return $this->belongsTo(UnidadMedida::class, 'IdUnidadMedida', 'IdUnidadMedida');
+    }
 }

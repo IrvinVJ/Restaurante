@@ -1,68 +1,194 @@
 @extends('adminlte::page')
 
-@section('title', 'Dashboard')
+@section('title', 'Crear Rol')
 
 @section('content_header')
 @stop
 
 @section('content')
-<section class="section">
-    <div class="section-header">
-        <h3 class="page__heading">Crear Rol</h3>
-    </div>
-    <div class="section-body">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="card">
-                    <div class="card-body">
+    <section class="section py-4">
 
-                    @if ($errors->any())
-                        <div class="alert alert-dark alert-dismissible fade show" role="alert">
-                        <strong>¡Revise los campos!</strong>
-                            @foreach ($errors->all() as $error)
-                                <span class="badge badge-danger">{{ $error }}</span>
-                            @endforeach
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+        <!-- Header de la Sección -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h3 class="fw-bold text-dark m-0" style="letter-spacing: -0.5px;">Gestión de Roles</h3>
+                <p class="text-muted small m-0">Define un nuevo rol y asigna los permisos correspondientes dentro del sistema
+                </p>
+            </div>
+            <div>
+                <a href="{{ route('roles.index') }}"
+                    class="btn btn-outline-secondary px-3 py-2 rounded-3 shadow-sm fw-semibold d-inline-flex align-items-center gap-2">
+                    <i class="fa fa-arrow-left"></i> <span>Volver a Roles</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="section-body">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+
+                    <!-- Tarjeta Principal del Formulario -->
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+                        <!-- Cabecera de la Tarjeta con Gradiente Anaranjado -->
+                        <div class="card-header text-white px-4 py-3"
+                            style="background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);">
+                            <h5 class="modal-title fw-bold d-flex align-items-center gap-2 m-0 text-white">
+                                <i class="fa fa-user-plus"></i> Registrar Nuevo Rol
+                            </h5>
                         </div>
-                    @endif
 
+                        <div class="card-body p-4 bg-light">
 
-                    {!! Form::open(array('route' => 'roles.store','method'=>'POST')) !!}
-                    <div class="row">
-                        <div class="col-xs-12 col-sm-12 col-md-12">
-                            <div class="form-group">
-                                <label for="">Nombre del Rol:</label>
-                                {!! Form::text('name', null, array('class' => 'form-control')) !!}
+                            <div class="bg-white p-4 rounded-4 shadow-sm border border-secondary border-opacity-10">
+
+                                <!-- Logotipo Oficial / Identidad Visual -->
+                                <div class="text-center mb-4 pb-3 border-bottom border-secondary border-opacity-10">
+                                    <div
+                                        class="px-3 py-2 d-inline-block bg-white rounded-3 shadow-sm border border-secondary border-opacity-10">
+                                        <img src="{{ asset('vendor/adminlte/dist/img/restaurant-venjav-logo.png') }}"
+                                            alt="Restaurant Management System by VENJAV TECH"
+                                            style="max-width: 200px; width: 100%; height: auto; object-fit: contain;"
+                                            onerror="this.src='{{ asset('vendor/adminlte/dist/img/mesa-restaurante.png') }}'">
+                                    </div>
+                                </div>
+
+                                <!-- Alertas de Validación -->
+                                @if ($errors->any())
+                                    <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm mb-4"
+                                        role="alert">
+                                        <div class="fw-bold mb-2">
+                                            <i class="fa fa-exclamation-triangle me-1"></i> ¡Revise los campos!
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach ($errors->all() as $error)
+                                                <span
+                                                    class="badge bg-danger text-white px-2 py-1">{{ $error }}</span>
+                                            @endforeach
+                                        </div>
+                                        <button type="button" class="btn-close" data-dismiss="alert"
+                                            aria-label="Close"></button>
+                                    </div>
+                                @endif
+
+                                {!! Form::open(['route' => 'roles.store', 'method' => 'POST', 'class' => 'needs-validation', 'novalidate']) !!}
+                                <div class="row g-4">
+
+                                    <!-- Nombre del Rol -->
+                                    <div class="col-12">
+                                        <label for="name" class="form-label fw-semibold text-dark small mb-1">
+                                            Nombre del Rol <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-end-0 text-muted px-3">
+                                                <i class="fa fa-user-shield"></i>
+                                            </span>
+                                            {!! Form::text('name', null, [
+                                                'id' => 'name',
+                                                'class' => 'form-control border-start-0 ps-0 shadow-none bg-light',
+                                                'placeholder' => 'Ej. Administrador, Cajero, Mozo...',
+                                                'required' => 'required',
+                                            ]) !!}
+                                        </div>
+                                    </div>
+
+                                    <!-- Permisos para este Rol -->
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold text-dark small mb-2">
+                                            Permisos para este Rol <span class="text-danger">*</span>
+                                        </label>
+
+                                        <div
+                                            class="row g-2 p-3 rounded-3 bg-light border border-secondary border-opacity-10">
+                                            @foreach ($permissions as $value)
+                                                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                                                    <label
+                                                        class="permission-item d-flex align-items-center px-3 py-2 bg-white rounded-3 border border-secondary border-opacity-10 m-0 h-100"
+                                                        style="cursor: pointer;">
+                                                        {{ Form::checkbox('permission[]', $value->id, false, ['class' => 'name permission-checkbox']) }}
+                                                        <span class="permission-label">{{ $value->name }}</span>
+                                                    </label>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- Botones de Guardar / Cancelar -->
+                                <div
+                                    class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary border-opacity-10">
+                                    <a href="{{ route('roles.index') }}"
+                                        class="btn btn-light px-4 py-2 rounded-3 text-secondary fw-semibold border">
+                                        Cancelar
+                                    </a>
+                                    <button type="submit" class="btn text-white px-4 py-2 rounded-3 shadow-sm fw-semibold"
+                                        id="btnGuardar" style="background-color: #EA580C; border-color: #EA580C;">
+                                        <i class="fa fa-save me-1"></i> Guardar Rol
+                                    </button>
+                                </div>
+                                {!! Form::close() !!}
+
                             </div>
-                        </div>
-                        <div class="col-xs-12 col-sm-12 col-md-12">
-                            <div class="form-group">
-                                <label for="">Permisos para este Rol:</label>
-                                <br/>
-                                @foreach($permissions as $value)
-                                    <label>{{ Form::checkbox('permission[]', $value->id, false, array('class' => 'name')) }}
-                                    {{ $value->name }}</label>
-                                <br/>
-                                @endforeach
-                            </div>
+
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Guardar</button>
-                    {!! Form::close() !!}
-                    </div>
+
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 @stop
 
 @section('css')
+    <style>
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #EA580C !important;
+            box-shadow: 0 0 0 0.2rem rgba(234, 88, 12, 0.15) !important;
+            background-color: #ffffff !important;
+        }
 
+        .input-group:focus-within .input-group-text {
+            border-color: #EA580C !important;
+            color: #EA580C !important;
+        }
+
+        .permission-item {
+            gap: 10px;
+            transition: all 0.15s ease;
+        }
+
+        .permission-checkbox {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            accent-color: #EA580C;
+            cursor: pointer;
+            margin: 0 !important;
+        }
+
+        .permission-label {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #1E293B;
+            line-height: 1.3;
+            word-break: break-word;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .permission-item:hover {
+            border-color: #EA580C !important;
+            background-color: #FFF7ED !important;
+        }
+
+        #btnGuardar:hover {
+            background-color: #C2410C !important;
+            border-color: #C2410C !important;
+        }
+    </style>
 @stop
 
 @section('js')
-
 @stop

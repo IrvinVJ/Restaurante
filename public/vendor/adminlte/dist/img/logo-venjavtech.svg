@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 110" width="100%" height="100%">
+    <defs>
+        <!-- Azul Oscuro e Intenso para VENJAV y TECH -->
+        <linearGradient id="deepBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#001F54" />
+            <stop offset="50%" stop-color="#003399" />
+            <stop offset="100%" stop-color="#0055FF" />
+        </linearGradient>
+
+        <!-- Matriz Digital de Código sobre las Letras -->
+        <pattern id="codeMatrix" width="6" height="6" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="3" x2="6" y2="3" stroke="#ffffff" stroke-width="0.6" opacity="0.2" />
+            <line x1="3" y1="0" x2="3" y2="6" stroke="#ffffff" stroke-width="0.6" opacity="0.2" />
+        </pattern>
+    </defs>
+
+    <!-- Contenedor Centrado -->
+    <g transform="translate(170, 0)">
+        
+        <!-- 1. Texto Principal: VENJAV (Azul Oscuro e Intenso) -->
+        <text x="0" y="52" 
+              text-anchor="middle" 
+              font-family="'Fira Code', 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace" 
+              font-size="46" 
+              font-weight="900" 
+              fill="url(#deepBlueGrad)" 
+              letter-spacing="3px">
+            VENJAV
+        </text>
+
+        <!-- Overlay Matriz Digital -->
+        <text x="0" y="52" 
+              text-anchor="middle" 
+              font-family="'Fira Code', 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace" 
+              font-size="46" 
+              font-weight="900" 
+              fill="url(#codeMatrix)" 
+              letter-spacing="3px">
+            VENJAV
+        </text>
+
+        <!-- 2. Línea Negra Lisa, Limpia y Delgada (3px) -->
+        <rect x="-125" y="62" width="250" height="3" rx="1.5" fill="#000000" />
+
+        <!-- 3. Subtítulo: TECH (Centrado en Azul Oscuro Intenso) -->
+        <text x="0" y="88" 
+              text-anchor="middle" 
+              font-family="'Fira Code', 'JetBrains Mono', 'Consolas', monospace" 
+              font-size="16" 
+              font-weight="800" 
+              fill="#002060" 
+              letter-spacing="14px">
+            TECH
+        </text>
+
+    </g>
+</svg>

@@ -20,7 +20,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('platos.store') }}" method="POST" class="needs-validation" novalidate>
+            <form action="{{ route('platos.store') }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                 @csrf
                 <div class="collapse show" id="modalBodyCollapse">
                     <div class="modal-body p-4 bg-light">
@@ -70,6 +70,8 @@
                                     </div>
                                     <div class="invalid-feedback">Seleccione una categoría para el plato.</div>
                                 </div>
+
+                                @include('platos.partials.campos-extra', ['plato' => null])
                             </div>
 
                         </div>

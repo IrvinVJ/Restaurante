@@ -49,7 +49,7 @@
                                 </div>
                             </div>
 
-                            <form action="{{ route('platos.update', $plato->IdPlato) }}" method="POST" class="needs-validation" novalidate>
+                            <form action="{{ route('platos.update', $plato->IdPlato) }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                                 @csrf
                                 @method('PUT')
 
@@ -106,7 +106,12 @@
                                         </div>
                                     </div>
 
+                                    @include('platos.partials.campos-extra', ['plato' => $plato])
                                 </div>
+
+                                @if ($errors->any())
+                                    <div class="alert alert-danger mt-3 mb-0 small">{{ $errors->first() }}</div>
+                                @endif
 
                                 <!-- Botones de Guardar / Cancelar -->
                                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary border-opacity-10">

@@ -134,7 +134,7 @@
 
 @section('css')
     <link rel="stylesheet" href="/css/admin_custom.css">
-    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mystyles.css') }}">
     <style>
         .card {
             transition: transform 0.2s ease, box-shadow 0.2s ease;

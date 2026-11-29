@@ -164,7 +164,7 @@
 @stop
 
 @section('css')
-    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mystyles.css') }}">
     <!-- DataTables CSS moderno -->
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
     <style>

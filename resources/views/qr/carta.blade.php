@@ -33,6 +33,11 @@
         .plato .info { flex: 1; min-width: 0; }
         .plato .nombre { font-weight: 600; }
         .plato .precio { color: var(--primario); font-weight: 700; margin-top: 4px; }
+        .plato .foto { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; flex: 0 0 auto; background: var(--borde); }
+        .plato.agotado { opacity: .6; }
+        .plato.agotado .foto { filter: grayscale(1); }
+        .plato.agotado .precio { color: var(--suave); text-decoration: line-through; }
+        .b-agotado { background: #fee2e2; color: #b91c1c; margin-top: 6px; }
         .btn { border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1rem; }
         .btn-add { width: 44px; height: 44px; background: var(--primario); color: #fff; flex: 0 0 auto; }
         .btn-add:active { transform: scale(.94); }
@@ -100,14 +105,22 @@
             <section id="cat-{{ $cat->IdCategoriaPlatos }}">
                 <h2>{{ $cat->NombreCategoriaPlato }}</h2>
                 @foreach ($lista as $p)
-                    <div class="plato">
+                    <div class="plato {{ $p->Disponible ? '' : 'agotado' }}">
+                        @if ($conFotos && $p->FotoPlato)
+                            <img class="foto" src="{{ $p->urlFoto() }}" alt="{{ $p->NombrePlato }}" loading="lazy" width="76" height="76">
+                        @endif
                         <div class="info">
                             <div class="nombre">{{ $p->NombrePlato }}</div>
                             <div class="precio">S/ {{ number_format($p->PrecioPlato, 2) }}</div>
+                            @unless ($p->Disponible)
+                                <span class="badge b-agotado">Agotado por hoy</span>
+                            @endunless
                         </div>
-                        <button class="btn btn-add" data-agregar="{{ $p->IdPlato }}" aria-label="Agregar {{ $p->NombrePlato }}">
-                            <i class="fas fa-plus"></i>
-                        </button>
+                        @if ($p->Disponible)
+                            <button class="btn btn-add" data-agregar="{{ $p->IdPlato }}" aria-label="Agregar {{ $p->NombrePlato }}">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        @endif
                     </div>
                 @endforeach
             </section>
@@ -142,7 +155,7 @@
 
 <script>
 (function () {
-    const PLATOS = @json($platos->mapWithKeys(fn ($p) => [$p->IdPlato => ['nombre' => $p->NombrePlato, 'precio' => (float) $p->PrecioPlato]]));
+    const PLATOS = @json($platos->filter(fn ($p) => $p->Disponible)->mapWithKeys(fn ($p) => [$p->IdPlato => ['nombre' => $p->NombrePlato, 'precio' => (float) $p->PrecioPlato]]));
     const BASE = @json(url('/m/' . $token));
     const CSRF = document.querySelector('meta[name="csrf-token"]').content;
     const ESTADOS = {
@@ -153,6 +166,8 @@
     };
 
     let carrito = JSON.parse(sessionStorage.getItem('carrito-' + BASE) || '{}'); // {IdPlato: {cantidad, nota}}
+    // Si un plato del carrito se agotó desde la última visita, se retira.
+    Object.keys(carrito).forEach(id => { if (!PLATOS[id]) delete carrito[id]; });
     let pedido = null;
     let estadoAnterior = null;
 

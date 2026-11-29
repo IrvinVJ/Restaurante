@@ -120,7 +120,7 @@
 
 @section('css')
     <link rel="stylesheet" href="/css/admin_custom.css">
-    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mystyles.css') }}">
     <style>
         #stats-dashboard {
             --stats-primary: #ea580c;

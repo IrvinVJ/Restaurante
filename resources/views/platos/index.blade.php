@@ -104,9 +104,17 @@
                                             <tr class="border-bottom border-light">
                                                 <td style="display: none;">{{ $item->IdPlato }}</td>
                                                 <td class="py-3 px-4 fw-semibold text-dark">
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <i class="fa fa-utensils text-muted small"></i>
-                                                        <span>{{ $item->NombrePlato }}</span>
+                                                    <div class="d-flex align-items-center gap-2" style="gap:10px">
+                                                        @if ($item->FotoPlato)
+                                                            <img src="{{ asset('storage/' . $item->FotoPlato) }}" alt=""
+                                                                 style="width:40px;height:40px;object-fit:cover;border-radius:8px;{{ $item->Disponible ? '' : 'filter:grayscale(1);opacity:.6' }}">
+                                                        @else
+                                                            <i class="fa fa-utensils text-muted small"></i>
+                                                        @endif
+                                                        <span class="{{ $item->Disponible ? '' : 'text-muted' }}">{{ $item->NombrePlato }}</span>
+                                                        @unless ($item->Disponible)
+                                                            <span class="badge badge-danger">AGOTADO</span>
+                                                        @endunless
                                                     </div>
                                                 </td>
                                                 <td class="py-3 px-4 fw-bold text-dark">
@@ -129,6 +137,19 @@
                                                                 title="Editar Plato">
                                                                 <i class="fa fa-edit"></i> Editar
                                                             </a>
+
+                                                            <form action="{{ route('platos.disponibilidad', $item->IdPlato) }}" method="POST" class="d-inline m-0">
+                                                                @csrf
+                                                                @if ($item->Disponible)
+                                                                    <button type="submit" class="btn btn-sm btn-outline-warning px-2 py-1 rounded-2" title="Marcar como agotado">
+                                                                        <i class="fa fa-ban"></i> Agotado
+                                                                    </button>
+                                                                @else
+                                                                    <button type="submit" class="btn btn-sm btn-success px-2 py-1 rounded-2" title="Volver a ofrecer">
+                                                                        <i class="fa fa-check"></i> Disponible
+                                                                    </button>
+                                                                @endif
+                                                            </form>
                                                         @endcan
 
                                                         <!-- Botón Borrar (Clases integradas para myscripts.js) -->
@@ -164,7 +185,7 @@
 @stop
 
 @section('css')
-    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mystyles.css') }}">
     <style>
         .table-hover tbody tr:hover {
             background-color: rgba(234, 88, 12, 0.03);

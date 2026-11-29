@@ -76,7 +76,7 @@
                                     <select class="form-select border-start-0 ps-0 shadow-none bg-light" id="id_plato" name="IdPlato">
                                         <option value="" selected disabled>Seleccione un plato del menú...</option>
                                         @foreach ($platos as $p)
-                                            <option value="{{ $p->IdPlato }}">{{ $p->NombrePlato }}</option>
+                                            <option value="{{ $p->IdPlato }}" @disabled(!$p->Disponible)>{{ $p->NombrePlato }}{{ $p->Disponible ? '' : ' (agotado)' }}</option>
                                         @endforeach
                                     </select>
                                 </div>

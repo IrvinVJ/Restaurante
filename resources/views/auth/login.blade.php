@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mystyles.css') }}">
 
     <x-authentication-card>
         <x-slot name="logo">

@@ -262,7 +262,7 @@
 @stop
 
 @section('css')
-    <link rel="stylesheet" href="{{ asset('css/MyStyles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mystyles.css') }}">
     <style>
         .table-hover tbody tr:hover {
             background-color: rgba(234, 88, 12, 0.03);

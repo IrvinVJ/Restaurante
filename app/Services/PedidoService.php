@@ -263,6 +263,9 @@ class PedidoService
             if (!$plato) {
                 throw ValidationException::withMessages(['items' => 'Uno de los platos ya no existe.']);
             }
+            if (!$plato->Disponible) {
+                throw ValidationException::withMessages(['items' => $plato->NombrePlato . ' se acaba de agotar. Quítalo del carrito para continuar.']);
+            }
 
             $detalle = new detalle_orden();
             $detalle->IdOrdens = $orden->IdOrdens;

@@ -36,7 +36,8 @@ return [
     | Módulos disponibles:
     |  mesas, pedidos, ventas, carta, clientes, reservaciones, configuracion,
     |  compras (productos e ingresos), presupuesto (recetas), reportes (gráficos),
-    |  api, pedidos_qr, sucursales, marca_propia
+    |  api, pedidos_qr, sucursales, marca_propia, fotos_carta (fotos de platos)
+    |  (marcar platos como "agotado" está incluido en todos los planes)
     */
     'planes' => [
 
@@ -66,7 +67,7 @@ return [
                 'mesas', 'pedidos', 'ventas', 'carta', 'clientes',
                 'reservaciones', 'configuracion',
                 'compras', 'presupuesto', 'reportes', 'api', 'pedidos_qr',
-                'sucursales', 'marca_propia',
+                'sucursales', 'marca_propia', 'fotos_carta',
             ],
         ],
     ],

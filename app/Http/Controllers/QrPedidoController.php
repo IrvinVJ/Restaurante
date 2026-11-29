@@ -9,6 +9,7 @@ use App\Models\mesa;
 use App\Models\orden;
 use App\Models\plato;
 use App\Services\PedidoService;
+use App\Support\Plan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,10 +30,13 @@ class QrPedidoController extends Controller
         $mesa = $this->mesa($token);
 
         $categorias = categoria_plato::orderBy('IdCategoriaPlatos')->get();
-        $platos = plato::orderBy('NombrePlato')->get(['IdPlato', 'NombrePlato', 'PrecioPlato', 'IdCategoriaPlatos']);
+        // Agotados al final de cada categoría
+        $platos = plato::orderByDesc('Disponible')->orderBy('NombrePlato')
+            ->get(['IdPlato', 'NombrePlato', 'PrecioPlato', 'IdCategoriaPlatos', 'Disponible', 'FotoPlato']);
         $empresa = Empresa::orderBy('IdEmpresa')->first();
+        $conFotos = Plan::tiene('fotos_carta');
 
-        return view('qr.carta', compact('mesa', 'categorias', 'platos', 'empresa', 'token'));
+        return view('qr.carta', compact('mesa', 'categorias', 'platos', 'empresa', 'token', 'conFotos'));
     }
 
     public function estado(string $token): JsonResponse

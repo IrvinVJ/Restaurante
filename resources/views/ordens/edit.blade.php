@@ -300,8 +300,9 @@ $(document).ready(function () {
     let indice = {{ $detalle_o->count() }};
 
     // Datos de los platos disponibles.
+    // (los agotados no se ofrecen para filas nuevas)
     const platos = @json(
-        $platos->map(function ($plato) {
+        $platos->filter(fn ($plato) => $plato->Disponible)->map(function ($plato) {
             return [
                 'IdPlato' => $plato->IdPlato,
                 'NombrePlato' => $plato->NombrePlato,

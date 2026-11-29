@@ -40,6 +40,7 @@ Route::group(['middleware' => ['auth', 'suscripcion']], function () {
     Route::get('platos/pdf', [PlatoController::class, 'pdf'])->name('platos.pdf');
     Route::resource('usuarios', UsuarioController::class);
     Route::resource('roles', RolController::class);
+    Route::post('platos/{plato}/disponibilidad', [PlatoController::class, 'disponibilidad'])->name('platos.disponibilidad');
     Route::resource('platos', PlatoController::class);
     Route::resource('ordens', OrdenController::class);
     Route::resource('clientes', ClienteController::class);
